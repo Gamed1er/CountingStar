@@ -17,6 +17,9 @@ namespace CountingStar.Player
         float yaw;
         float pitch;
 
+        /// <summary>Scales mouse sensitivity, e.g. reduced while zoomed in.</summary>
+        public float SensitivityMultiplier { get; set; } = 1f;
+
         void Start()
         {
             yaw = head.localEulerAngles.y;
@@ -26,8 +29,9 @@ namespace CountingStar.Player
 
         public void AddLook(Vector2 delta)
         {
-            yaw += delta.x * sensitivity;
-            pitch = Mathf.Clamp(pitch - delta.y * sensitivity, -pitchLimit, pitchLimit);
+            float s = sensitivity * SensitivityMultiplier;
+            yaw += delta.x * s;
+            pitch = Mathf.Clamp(pitch - delta.y * s, -pitchLimit, pitchLimit);
             Apply();
         }
 

@@ -36,6 +36,8 @@ namespace CountingStar.Player
         bool jumpQueued;
 
         public bool IsGrounded { get; private set; }
+        /// <summary>Scales walk/run speed, e.g. slowed down while aiming.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
 
         public void SetMoveInput(Vector2 input) => moveInput = Vector2.ClampMagnitude(input, 1f);
         public void SetSprint(bool value) => sprinting = value;
@@ -80,7 +82,7 @@ namespace CountingStar.Player
 
             Vector3 forward = Vector3.ProjectOnPlane(head.forward, up).normalized;
             Vector3 right = Vector3.Cross(up, forward);
-            float speed = sprinting ? runSpeed : walkSpeed;
+            float speed = (sprinting ? runSpeed : walkSpeed) * SpeedMultiplier;
             Vector3 desired = (forward * moveInput.y + right * moveInput.x) * speed;
 
             float accel = groundAcceleration * (IsGrounded ? 1f : airControl);

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: StarField
+  m_Shader: {fileID: 4800000, guid: e02f6a416dfde4446a55969341f9c844, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _BrightAtLimit: 0.65
+    - _BrightPerMag: 0.15
+    - _FlashDuration: 0.8
+    - _HaloStrength: 0.3
+    - _MaxSize: 8
+    - _MinSize: 1.2
+    - _RingRadius: 12
+    - _SizeAtLimit: 2
+    - _SizeGamma: 0.3
+    - _UnlitBrightness: 0.6
+    m_Colors:
+    - _RingColor: {r: 0.6, g: 0.8, b: 1, a: 1}
+    - _UnlitColor: {r: 0.75, g: 0.75, b: 0.75, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

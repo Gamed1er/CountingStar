@@ -37,7 +37,14 @@ A relaxing 3D stargazing + collection game using the **real night sky** (real st
   - Catalog: **HYG** (~120k stars) for now; the loader must allow swapping in a bigger catalog later (e.g. Tycho-2).
   - Planned pipeline: HYG CSV (in git-ignored `RawData/`) → editor importer → binary in `Assets/Data/Stars/` → one GraphicsBuffer, one draw call; magnitude limit as a shader parameter; "observed" flags in a separate buffer; picking via a sky grid index, not raycasts.
 - [DECIDED] Sun and Moon: `CelestialBody` component, placed at camera + direction × 800 m before each camera renders (far clip = 1000 m, so the planet hides them below the horizon). Currently **static template**: fixed directions, real angular size 0.53° (adjustable). The Sun also aims the directional light.
-- [OPEN] Not done yet: time system (real UTC → sidereal rotation), real Sun/Moon positions (Astronomy Engine), star rendering, HYG import.
+- [DECIDED] Star rendering (built 2026-12-10): `Sky/Stars/StarField` + `StarField.shader`. Brightness shown by **size and intensity together, compressed** (tunable on `Art/Material/StarField.mat`). Stars fade out over 0.3 mag past the limiting magnitude instead of popping. Current limiting magnitude **2.5** (94 stars; includes all of Orion's belt).
+  - Sky orientation is fixed for now (`SkyOrientation.Rotation = identity`: celestial north pole over the planet's north pole, Polaris at the zenith of the spawn point). Verified not mirrored (north up → east on the left).
+  - Stars are drawn even on the day side; a daytime sky comes with the time system.
+- [DECIDED] Manual observation (built 2026-12-10): hold **right mouse** = zoom (FOV 60° → 15°), move speed ×0.4, mouse sensitivity scales with FOV, crosshair shown; the visible star nearest the centre within 4 % of the FOV is ringed. **Left click** lights it.
+  - Unlit stars: grey, brightness ×0.6. Lit stars: true colour (from B−V) and full brightness, with a short flash on lighting.
+  - No star card/info UI yet (planned later).
+- [DECIDED] Save system: one JSON file `save.json` in `Application.persistentDataPath` (`Scripts/Save/`). Currently stores lit stars by **Hipparcos number** (HYG row ids change between versions). Saved on each observation. Stars with no HIP number cannot be targeted (only companions sharing a brighter star's position, e.g. Gl 194B on Capella).
+- [OPEN] Not done yet: time system (real UTC → sidereal rotation), real Sun/Moon positions (Astronomy Engine), star card UI, naked-eye vs. telescope magnitude limits.
 - Note: on a 200 m planet with eye height 1.7 m, the horizon dips ~7.5° below the true horizon. Accepted for now.
 
 ## 4. World & time
@@ -100,7 +107,7 @@ A relaxing 3D stargazing + collection game using the **real night sky** (real st
 - [SUGGESTED] Moon brightness (phase) raises sky brightness and lowers the visible magnitude limit. Sun position along the ecliptic defines the season (the zodiac constellation behind the Sun is invisible that month). Real sky events (meteor showers, conjunctions) can be timed events.
 
 ## 10. Data sources [SUGGESTED — verify licenses before shipping]
-- Stars: [DECIDED for now] **HYG Database** (merged Hipparcos/Yale/Gliese, ~120k stars; has magnitude, B−V color index, distance, proper names).
+- Stars: [DECIDED for now] **HYG Database v4.1** — license verified **CC BY-SA 4.0** (attribution required; the derived `Assets/Data/Stars/hyg_v41.bytes` is under the same license). [OPEN] Credit it in-game and settle share-alike implications before shipping. Re-import: menu *CountingStar > Import HYG Catalog* (needs `RawData/HYG/hygdata_v41.csv` from github.com/astronexus/HYG-Database). Original note: (merged Hipparcos/Yale/Gliese, ~120k stars; has magnitude, B−V color index, distance, proper names).
 - Constellation lines: **Stellarium sky cultures** (western, Chinese, etc.).
 - Sun/Moon/planets: **Astronomy Engine** (has a C# version, usable in Unity).
 - Math: RA/Dec → unit vector on the celestial sphere; Alt/Az from observer latitude + Local Sidereal Time. Star color from B−V. Render ~120k stars as one mesh / instanced points / particles, not GameObjects.
