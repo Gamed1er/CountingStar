@@ -57,7 +57,7 @@ Shader "CountingStar/StarField"
             StructuredBuffer<float2> _StarState; // x: lit, y: time lit
 
             float4x4 _SkyRotation;
-            float _Limit, _FadeRange, _Distance, _SkyTime;
+            float _Limit, _VisibleLimit, _FadeRange, _Distance, _SkyTime;
             int _Highlight;
 
             float _SizeAtLimit, _SizeGamma, _MaxSize, _MinSize;
@@ -91,8 +91,8 @@ Shader "CountingStar/StarField"
                 float3 dirWS = mul((float3x3)_SkyRotation, s.dir);
                 float4 clip = TransformWorldToHClip(_WorldSpaceCameraPos + dirWS * _Distance);
 
-                float dm = _Limit - s.mag; // > 0: brighter than the limit
-                float fade = saturate(1 + dm / _FadeRange);
+                float dm = _Limit - s.mag; // > 0: brighter than the equipment limit (drives size/brightness)
+                float fade = saturate(1 + (_VisibleLimit - s.mag) / _FadeRange); // sky brightness hides faint stars
                 float size = clamp(_SizeAtLimit * pow(10, 0.4 * dm * _SizeGamma), _MinSize, _MaxSize);
                 float bright = saturate(_BrightAtLimit + dm * _BrightPerMag) * fade;
 

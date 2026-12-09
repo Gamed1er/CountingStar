@@ -14,7 +14,7 @@ namespace CountingStar.Sky.Stars
         [SerializeField] TextAsset catalogAsset;
         [SerializeField] Material material;
 
-        [Tooltip("Faintest magnitude that is visible and observable.")]
+        [Tooltip("Faintest magnitude the player's eyes / equipment can see. Star size and brightness are scaled against this.")]
         [SerializeField] float limitingMagnitude = 2.5f;
         [Tooltip("Stars up to this many magnitudes fainter than the limit fade out instead of popping.")]
         [SerializeField] float fadeRange = 0.3f;
@@ -34,6 +34,7 @@ namespace CountingStar.Sky.Stars
         static readonly int StateId = Shader.PropertyToID("_StarState");
         static readonly int SkyRotationId = Shader.PropertyToID("_SkyRotation");
         static readonly int LimitId = Shader.PropertyToID("_Limit");
+        static readonly int VisibleLimitId = Shader.PropertyToID("_VisibleLimit");
         static readonly int FadeRangeId = Shader.PropertyToID("_FadeRange");
         static readonly int DistanceId = Shader.PropertyToID("_Distance");
         static readonly int SkyTimeId = Shader.PropertyToID("_SkyTime");
@@ -45,11 +46,16 @@ namespace CountingStar.Sky.Stars
         MaterialPropertyBlock props;
 
         public StarCatalog Catalog { get; private set; }
+        /// <summary>Equipment limit (naked eye, telescope ...).</summary>
         public float LimitingMagnitude { get => limitingMagnitude; set => limitingMagnitude = value; }
+        /// <summary>Limit set by sky brightness (DayNightCycle; later light pollution). No limit by default.</summary>
+        public float SkyLimitingMagnitude { get; set; } = float.PositiveInfinity;
+        /// <summary>Faintest magnitude actually visible and observable: the stricter of the two limits.</summary>
+        public float EffectiveLimit => Mathf.Min(limitingMagnitude, SkyLimitingMagnitude);
         /// <summary>Catalog index of the star to draw a target ring around, or −1.</summary>
         public int Highlight { get; set; } = -1;
-        /// <summary>Stars that are fully visible (magnitude ≤ limit) are indices [0, VisibleCount).</summary>
-        public int VisibleCount => Catalog.CountBrighterThan(limitingMagnitude);
+        /// <summary>Stars that are fully visible (magnitude ≤ effective limit) are indices [0, VisibleCount).</summary>
+        public int VisibleCount => Catalog.CountBrighterThan(EffectiveLimit);
 
         void Awake()
         {
@@ -86,11 +92,12 @@ namespace CountingStar.Sky.Stars
 
         void Update()
         {
-            int drawCount = Catalog.CountBrighterThan(limitingMagnitude + fadeRange);
+            int drawCount = Catalog.CountBrighterThan(EffectiveLimit + fadeRange);
             if (drawCount == 0) return;
 
             props.SetMatrix(SkyRotationId, Matrix4x4.Rotate(SkyOrientation.Rotation));
             props.SetFloat(LimitId, limitingMagnitude);
+            props.SetFloat(VisibleLimitId, EffectiveLimit);
             props.SetFloat(FadeRangeId, fadeRange);
             props.SetFloat(DistanceId, renderDistance);
             props.SetFloat(SkyTimeId, Time.time);

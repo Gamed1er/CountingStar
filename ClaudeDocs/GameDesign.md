@@ -39,13 +39,20 @@ A relaxing 3D stargazing + collection game using the **real night sky** (real st
 - [DECIDED] Sun and Moon: `CelestialBody` component, placed at camera + direction × 800 m before each camera renders (far clip = 1000 m, so the planet hides them below the horizon). Currently **static template**: fixed directions, real angular size 0.53° (adjustable). The Sun also aims the directional light.
 - [DECIDED] Star rendering (built 2026-12-10): `Sky/Stars/StarField` + `StarField.shader`. Brightness shown by **size and intensity together, compressed** (tunable on `Art/Material/StarField.mat`). Stars fade out over 0.3 mag past the limiting magnitude instead of popping. Current limiting magnitude **2.5** (94 stars; includes all of Orion's belt).
   - Sky orientation is fixed for now (`SkyOrientation.Rotation = identity`: celestial north pole over the planet's north pole, Polaris at the zenith of the spawn point). Verified not mirrored (north up → east on the left).
-  - Stars are drawn even on the day side; a daytime sky comes with the time system.
+  - Visibility uses the stricter of two limits: the **equipment limit** (2.5 now; star size/brightness are scaled against it) and the **sky limit** from sky brightness (`StarField.SkyLimitingMagnitude`, set by `DayNightCycle`; light pollution and moonlight will also lower it later). Stars hidden by the sky cannot be targeted, so daytime observation is impossible by construction.
 - [DECIDED] Manual observation (built 2026-12-10): hold **right mouse** = zoom (FOV 60° → 15°), move speed ×0.4, mouse sensitivity scales with FOV, crosshair shown; the visible star nearest the centre within 4 % of the FOV is ringed. **Left click** lights it.
   - Unlit stars: grey, brightness ×0.6. Lit stars: true colour (from B−V) and full brightness, with a short flash on lighting.
   - No star card/info UI yet (planned later).
 - [DECIDED] Save system: one JSON file `save.json` in `Application.persistentDataPath` (`Scripts/Save/`). Currently stores lit stars by **Hipparcos number** (HYG row ids change between versions). Saved on each observation. Stars with no HIP number cannot be targeted (only companions sharing a brighter star's position, e.g. Gl 194B on Capella).
+- [DECIDED] Day / twilight / night (built 2026-12-10): no clock of its own. `Sky/DayNightCycle` reads the **Sun's altitude at the camera** and drives everything continuously; a future time system only has to move the Sun.
+  - Altitude is measured from the **apparent horizon** (true altitude + horizon dip, ~7.5° at eye height), so sunset = the moment the Sun disappears behind the planet's edge.
+  - Real astronomical phase widths (`SkyPhase`): Day > 0°, civil 0 to −6°, nautical −6 to −12°, astronomical −12 to −18°, Night < −18°. 1° ≈ 3.5 m of walking, so sunset → full dark ≈ 63 m ≈ 15 s of walking.
+  - Sky: skybox `Sky.shader` (`Art/Material/Sky.mat`) with zenith/horizon colours, a glow band along the horizon towards the Sun and a halo around it; uses the observer's local up, not world Y. Realistic style for now.
+  - Drives: sky colours, flat ambient, sunlight colour, Sun disc tint, sky limiting magnitude (−4 by day → 1.5 at −6° → 4.3 at −12° → 6 at −18°). All are Inspector gradients/curves (gradient time 0 = −18°, 0.6 = 0°, 1 = +12°).
+  - **Night is fully dark**: ambient is black below −18°, environment reflections are off. Light at night will come only from the Moon, town lights and the player's own light sources (e.g. a flashlight item).
+  - Dawn vs. dusk can't be told apart while the Sun is static; with the time system, use the sign of the altitude's change.
 - [OPEN] Not done yet: time system (real UTC → sidereal rotation), real Sun/Moon positions (Astronomy Engine), star card UI, naked-eye vs. telescope magnitude limits.
-- Note: on a 200 m planet with eye height 1.7 m, the horizon dips ~7.5° below the true horizon. Accepted for now.
+- Note: on a 200 m planet with eye height 1.7 m, the horizon dips ~7.5° below the true horizon. Accepted; day/night phases are measured from this apparent horizon.
 
 ## 4. World & time
 - [DECIDED] **Time is synced to real-world time** (current UTC date/time drives the sky).

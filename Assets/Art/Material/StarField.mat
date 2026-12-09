@@ -34,7 +34,7 @@ Material:
     - _RingRadius: 12
     - _SizeAtLimit: 2
     - _SizeGamma: 0.3
-    - _UnlitBrightness: 0.6
+    - _UnlitBrightness: 0.2
     m_Colors:
     - _RingColor: {r: 0.6, g: 0.8, b: 1, a: 1}
     - _UnlitColor: {r: 0.75, g: 0.75, b: 0.75, a: 1}
