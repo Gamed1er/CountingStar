@@ -6,7 +6,7 @@ namespace CountingStar.Sky
     /// Orientation of the celestial sphere relative to the world.
     /// Sky frame: +Y = north celestial pole, +X = RA 0h on the equator, +Z = RA 6h.
     /// With Rotation = identity the celestial north pole sits over the planet's north pole (+Y).
-    /// A future time system will set <see cref="Rotation"/> from real sidereal time.
+    /// <see cref="SkyDriver"/> sets <see cref="Rotation"/> from the game time.
     /// </summary>
     public static class SkyOrientation
     {

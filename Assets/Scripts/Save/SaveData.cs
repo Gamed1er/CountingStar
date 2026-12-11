@@ -16,5 +16,14 @@ namespace CountingStar.Save
 
         /// <summary>Hipparcos numbers of stars the player has observed (lit).</summary>
         public List<int> litStars = new();
+
+        /// <summary>Names (PlanetId) of planets the player has observed.</summary>
+        public List<string> litPlanets = new();
+
+        /// <summary>Game date and time (DateTime ticks, UTC). 0 = the game has not been entered yet.</summary>
+        public long gameUtcTicks;
+
+        /// <summary>Game time follows the real clock.</summary>
+        public bool syncWithReality;
     }
 }

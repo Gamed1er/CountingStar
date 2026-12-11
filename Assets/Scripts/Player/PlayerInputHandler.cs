@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace CountingStar.Player
@@ -6,7 +7,7 @@ namespace CountingStar.Player
     /// <summary>
     /// Reads the "Player" action map from the project's Input Action asset and forwards it to
     /// <see cref="PlayerMotor"/> and <see cref="PlayerLook"/>. Also locks the cursor while playing:
-    /// Esc releases it, a left click locks it again.
+    /// Esc releases it, a left click outside the UI locks it again.
     /// </summary>
     public class PlayerInputHandler : MonoBehaviour
     {
@@ -42,7 +43,7 @@ namespace CountingStar.Player
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) LockCursor(false);
-            else if (mouse != null && mouse.leftButton.wasPressedThisFrame) LockCursor(true);
+            else if (mouse != null && mouse.leftButton.wasPressedThisFrame && !PointerOverUI()) LockCursor(true);
 
             bool locked = Cursor.lockState == CursorLockMode.Locked;
 
@@ -52,7 +53,10 @@ namespace CountingStar.Player
             if (locked) look.AddLook(lookAction.ReadValue<Vector2>());
         }
 
-        static void LockCursor(bool locked)
+        static bool PointerOverUI() => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
+        /// <summary>The player only moves and looks around while the cursor is locked.</summary>
+        public static void LockCursor(bool locked)
         {
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;

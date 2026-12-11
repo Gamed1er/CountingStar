@@ -9,8 +9,8 @@ namespace CountingStar.Sky
     /// no parallax wherever the player walks. Works for every camera (game, scene view, later
     /// the telescope). The planet itself still hides it when it is below the horizon.
     ///
-    /// Template: <see cref="direction"/> is fixed for now. A future time system will set it
-    /// from real Sun/Moon positions.
+    /// <see cref="SkyDriver"/> sets <see cref="Direction"/> in Play mode; the stored direction is only
+    /// used in edit mode.
     /// </summary>
     [ExecuteAlways]
     public class CelestialBody : MonoBehaviour

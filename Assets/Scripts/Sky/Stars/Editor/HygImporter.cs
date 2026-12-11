@@ -83,7 +83,7 @@ namespace CountingStar.Sky.Stars.Editor
             Debug.Log($"HYG import: {rows.Count} stars written to {OutputPath}");
         }
 
-        static int Column(string[] header, string name)
+        internal static int Column(string[] header, string name)
         {
             int i = System.Array.IndexOf(header, name);
             if (i < 0) throw new System.Exception($"HYG column '{name}' not found");
@@ -94,7 +94,7 @@ namespace CountingStar.Sky.Stars.Editor
             float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
 
         /// <summary>Splits one CSV line, honouring double-quoted fields.</summary>
-        static string[] SplitCsv(string line)
+        internal static string[] SplitCsv(string line)
         {
             var fields = new List<string>(40);
             var sb = new System.Text.StringBuilder();

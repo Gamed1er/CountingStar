@@ -66,10 +66,6 @@ namespace CountingStar.Sky.Stars
             return lo;
         }
 
-        public string DisplayName(int index) =>
-            !string.IsNullOrEmpty(ProperName[index]) ? ProperName[index]
-            : Hip[index] != 0 ? $"HIP {Hip[index]}" : $"#{index}";
-
         /// <summary>Approximate star colour from the B−V index (blue-white → white → yellow → orange-red).</summary>
         public static Color ColorFromBv(float bv)
         {

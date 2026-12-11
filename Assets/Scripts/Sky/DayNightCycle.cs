@@ -17,11 +17,14 @@ namespace CountingStar.Sky
     /// <summary>
     /// Drives sky colour, ambient light, sunlight colour, Sun disc tint and star visibility from
     /// the Sun's altitude at the observer. No separate clock: day and night depend on where the
-    /// player stands relative to the Sun, and a future time system only has to move the Sun.
+    /// player stands relative to the Sun, which SkyDriver moves.
     ///
     /// Altitudes are measured from the <b>apparent horizon</b>: on a 200 m planet the horizon seen
     /// from eye height sits ~7.5° below the true horizontal (the "dip"), so "sunset" is the moment
     /// the Sun disappears behind the planet's edge.
+    ///
+    /// The observer is projected onto the planet's surface and raised by a fixed eye height, so
+    /// jumping (which shifts the real horizon by over 2°) does not change the sky.
     /// </summary>
     [ExecuteAlways]
     public class DayNightCycle : MonoBehaviour
@@ -37,6 +40,8 @@ namespace CountingStar.Sky
         [SerializeField] StarField starField;
         [Tooltip("Where altitudes are measured. Defaults to the main camera.")]
         [SerializeField] Transform observer;
+        [Tooltip("Fixed height above the ground (m) used for the horizon dip. Match the standing camera height.")]
+        [SerializeField, Min(0f)] float eyeHeight = 1.7f;
 
         [Header("Gradients: time 0 = −18°, 0.4 = −6°, 0.6 = 0° (sunset), 1 = +12° apparent altitude")]
         [SerializeField] Gradient zenithColor = Grad(
@@ -61,7 +66,7 @@ namespace CountingStar.Sky
 
         [Tooltip("Faintest magnitude the sky brightness allows. X: apparent Sun altitude (°), Y: magnitude.")]
         [SerializeField] AnimationCurve skyLimitingMagnitude = LinearCurve(
-            (-18, 6f), (-15, 5.3f), (-12, 4.3f), (-9, 3f), (-6, 1.5f), (-3, -0.5f), (0, -3f), (2, -4f));
+            (-18, 6f), (-15, 5.3f), (-12, 4.3f), (-9, 3f), (-6, 1.5f), (-3, -0.5f), (0, -3f), (2, -5f));
 
         static readonly int ZenithId = Shader.PropertyToID("_SkyZenithColor");
         static readonly int HorizonId = Shader.PropertyToID("_SkyHorizonColor");
@@ -76,6 +81,8 @@ namespace CountingStar.Sky
 
         /// <summary>Sun altitude above the apparent horizon, in degrees.</summary>
         public float SunAltitude { get; private set; }
+        /// <summary>How far the visible horizon lies below the true horizontal, in degrees.</summary>
+        public float HorizonDip { get; private set; }
         public SkyPhase Phase { get; private set; }
         /// <summary>Faintest magnitude the current sky brightness allows.</summary>
         public float SkyLimitingMagnitude { get; private set; }
@@ -103,14 +110,14 @@ namespace CountingStar.Sky
             Transform obs = observer != null ? observer : (Camera.main != null ? Camera.main.transform : null);
             if (obs == null) return;
 
-            Vector3 pos = obs.position;
-            Vector3 up = PlanetGravity.UpAt(pos);
+            Vector3 up = PlanetGravity.UpAt(obs.position);
             Vector3 sunDir = sun.Direction;
 
-            float r = Vector3.Distance(pos, PlanetGravity.Center);
-            float dip = r > PlanetGravity.Radius ? Mathf.Acos(PlanetGravity.Radius / r) * Mathf.Rad2Deg : 0f;
+            // Fixed eye height, not the observer's real one: see the class summary.
+            float dip = Mathf.Acos(PlanetGravity.Radius / (PlanetGravity.Radius + eyeHeight)) * Mathf.Rad2Deg;
             float trueAltitude = Mathf.Asin(Mathf.Clamp(Vector3.Dot(sunDir, up), -1f, 1f)) * Mathf.Rad2Deg;
 
+            HorizonDip = dip;
             SunAltitude = trueAltitude + dip;
             Phase = PhaseOf(SunAltitude);
             SkyLimitingMagnitude = skyLimitingMagnitude.Evaluate(SunAltitude);
@@ -135,7 +142,11 @@ namespace CountingStar.Sky
                 sunDisc.SetPropertyBlock(discProps);
             }
 
-            if (starField != null) starField.SkyLimitingMagnitude = SkyLimitingMagnitude;
+            if (starField != null)
+            {
+                starField.SkyLimitingMagnitude = SkyLimitingMagnitude;
+                starField.SetObserver(up, dip);
+            }
         }
 
         /// <summary>Gradients are authored in sRGB; the shader works in the project's colour space.</summary>
